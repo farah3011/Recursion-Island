@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recursion Island</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky1:#2f9bff;--sky2:#aee4ff;--card:#ffffff;--ink:#1d2a3a;--code:#16202e;--codeink:#e8f1ff;--grass:#3fb34a;--dirt:#8b5a2b;
+--g:#2fbf4a;--y:#f7c600;--r:#e5322d;--gb:#e3f8e7;--yb:#fff7cf;--rb:#ffe3e1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--sky1:#0f2a55;--sky2:#2b5b99;--card:#1f2a3b;--ink:#eef4ff;--gb:#17321d;--yb:#37310f;--rb:#3b1a19}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;position:relative;overflow-x:hidden;font-family:"Fredoka","Trebuchet MS",Arial,sans-serif;color:var(--ink);background:linear-gradient(var(--sky1),var(--sky2));min-height:100vh}
+body:before{content:"";position:absolute;top:110px;left:6%;width:70px;height:22px;background:#fff;opacity:.85;box-shadow:24px -16px 0 #fff,48px 0 0 #fff,520px 40px 0 #fff,544px 24px 0 #fff,568px 40px 0 #fff}
+.wrap{position:relative;max-width:1200px;margin:0 auto;padding:14px}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(1.6rem,4vw,2.8rem);color:#fff;text-shadow:3px 3px 0 #1d2a3a;letter-spacing:1px;text-transform:uppercase}
+.timerbox{background:#232527;border:4px solid #000;border-radius:8px;padding:8px 16px;box-shadow:0 6px 0 rgba(0,0,0,.4);text-align:center;color:#fff}
+#clock{font-size:clamp(2.4rem,7vw,4rem);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#clock.low{color:#ff5a52;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.btns{display:flex;gap:8px;justify-content:center;margin-top:6px}
+button{font:inherit;font-weight:700;border:3px solid #000;border-radius:6px;padding:6px 14px;cursor:pointer;background:#00b06f;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+button.alt{background:#e2e2e2;color:#1d2a3a}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+#phase{margin:12px 0 4px;font-size:1.15rem;font-weight:700;color:#fff;text-shadow:2px 2px 0 #1d2a3a;text-align:center;min-height:1.5em}
+.island{position:relative;height:140px;margin:4px 0 20px}
+.bar{position:absolute;left:0;right:0;bottom:20px;height:34px;border:4px solid #000;background:var(--grass) radial-gradient(circle,rgba(255,255,255,.4) 3px,transparent 4px) 0 0/28px 34px}
+.bar:after{content:"";position:absolute;left:-4px;right:-4px;top:100%;height:20px;background:var(--dirt);border:4px solid #000;border-top:0}
+.tree{position:absolute;bottom:54px;width:30px;transform:translateX(-50%)}
+.tree:before{content:"";display:block;width:30px;height:30px;background:#1f8f2e;border:3px solid #000;box-shadow:0 -30px 0 -3px #27a83a}
+.tree:after{content:"";display:block;width:10px;height:16px;margin:0 auto;background:#7a4a1c;border:3px solid #000}
+.flag{position:absolute;bottom:54px;font-size:1.7rem;transform:translateX(-50%)}
+.rb{position:relative;width:40px;height:62px;--skin:#f1c9a0}
+.rb i{position:absolute;display:block;border:2px solid #000}
+.rb .h{left:10px;top:0;width:20px;height:18px;background:var(--skin);z-index:2}
+.rb .h:before{content:"";position:absolute;left:3px;top:5px;width:3px;height:3px;background:#000;box-shadow:8px 0 #000}
+.rb .h:after{content:"";position:absolute;left:4px;top:10px;width:10px;height:4px;background:#000;border-radius:0 0 5px 5px}
+.rb .t{left:6px;top:18px;width:28px;height:22px;background:var(--c)}
+.rb .a{top:18px;width:7px;height:20px;background:var(--skin)}
+.rb .a1{left:-1px}.rb .a2{left:34px}
+.rb .l{top:40px;width:13px;height:21px;background:var(--c);filter:brightness(.75)}
+.rb .l1{left:6px}.rb .l2{left:21px}
+.rb .hair{z-index:1}.rb .hat{z-index:3}
+.girl{--skin:#f1c9a0}
+.girl .hair{left:7px;top:-2px;width:26px;height:32px;background:#e9c46a}
+.girl .hat{left:5px;top:-5px;width:30px;height:8px;background:#2fbf4a;box-shadow:inset 5px 0 #ff6fa8,inset -5px 0 #ffd23f}
+.girl .h{background:radial-gradient(circle at 20% 68%,#e8505b 2px,transparent 3px),radial-gradient(circle at 80% 68%,#e8505b 2px,transparent 3px),var(--skin)}
+.builder .hat{left:7px;top:-7px;width:26px;height:11px;background:#f7c600;border-radius:8px 8px 0 0}
+.pizza{--skin:#f6d04d}
+.pizza .hat{left:7px;top:-6px;width:26px;height:9px;background:#d93025;border-radius:6px 6px 0 0;box-shadow:-4px 6px 0 -1px #d93025}
+.pirate .hair{left:7px;top:-2px;width:26px;height:30px;background:#e0642a}
+.pirate .hat{left:1px;top:-8px;width:38px;height:11px;background:#7a2a35;border-radius:4px 4px 0 0;box-shadow:inset 0 -4px #2b4a8b}
+#hero{position:absolute;bottom:54px;left:0;transform:translateX(-50%);transition:left 1s linear;--c:#3a6fb0;zoom:1.3}
+.go #hero .rb{animation:bob .35s infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:860px){.levels{grid-template-columns:1fr}}
+.lv{border:4px solid #000;border-radius:8px;overflow:hidden;box-shadow:0 7px 0 rgba(0,0,0,.35)}
+.lv header{padding:22px 14px 8px;font-size:1.7rem;font-weight:700;color:#fff;display:flex;align-items:flex-end;gap:16px;text-shadow:2px 2px 0 rgba(0,0,0,.4);text-transform:uppercase}
+.lv header .rb{zoom:1.5;margin:0 4px 0 8px}
+.lv.g{--c:var(--g)}.lv.y{--c:var(--y)}.lv.r{--c:var(--r)}
+.lv.g header{background:var(--g)}.lv.y header{background:var(--y);color:#1d2a3a;text-shadow:none}.lv.r header{background:var(--r)}
+.lv.g{background:var(--gb)}.lv.y{background:var(--yb)}.lv.r{background:var(--rb)}
+.q{background:var(--card);margin:12px;padding:12px 14px;border-radius:6px;border:3px solid #000;font-size:1.1rem}
+.q b{display:block;margin-bottom:4px}
+pre{margin:6px 0;padding:8px 10px;background:var(--code);color:var(--codeink);border-radius:6px;font:600 .95rem/1.4 Consolas,Menlo,monospace;overflow-x:auto}
+.ans{display:none;margin-top:6px;padding:6px 10px;border-radius:6px;background:#fff3b0;color:#1d2a3a;font-weight:700;border:2px solid #000}
+.ans.show{display:block}
+.q button{padding:3px 10px;font-size:.85rem;margin-top:4px}
+.foot{margin-top:18px;text-align:center}
+#over{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:20}
+#over.show{display:flex}
+#over div{background:var(--card);border:5px solid #000;border-radius:10px;padding:26px 40px;text-align:center;font-size:2rem;font-weight:700}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,.q,.rb{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{min-height:48px;min-width:48px;padding:8px 18px;font-size:1.05rem}
+.q button{min-height:48px;padding:8px 18px;font-size:1rem}
+.q{cursor:pointer}
+.q pre{user-select:text;-webkit-user-select:text}
+.q:active{transform:scale(.99)}
+.rb{cursor:pointer}
+.rb.jump{animation:jump .5s ease-out !important}
+@keyframes jump{40%{transform:translateY(-26px)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top">
+    <h1>Recursion Island</h1>
+    <div class="timerbox">
+      <div id="clock">5:00</div>
+      <div class="btns"><button id="go">▶ Start</button><button id="reset" class="alt">↺ Reset</button></div>
+    </div>
+  </div>
+  <div id="phase"></div>
+  <div class="island">
+    <div class="tree" style="left:10%"></div><div class="tree" style="left:55%"></div><div class="tree" style="left:84%"></div>
+    <div class="bar"></div>
+    <div class="flag" style="left:97%">🏆</div>
+    <div id="hero"><div class="rb pirate"></div></div>
+  </div>
+
+  <div class="levels">
+    <section class="lv g">
+      <header><div class="rb girl"></div>Green Team</header>
+      <div class="q"><b>Fill the blank (base case)</b><pre>def countdown(n):
+    if n == ___:
+        print("Done!")
+    else:
+        print(n)
+        countdown(n - 1)</pre><button data-a>Show answer</button><div class="ans">0</div></div>
+      <div class="q"><b>Which one is recursion, A or B?</b><pre>A:  for i in range(1, 4):
+        print(i)
+
+B:  def show(n):
+        show(n - 1)</pre><button data-a>Show answer</button><div class="ans">B: the function calls itself.</div></div>
+    </section>
+
+    <section class="lv y">
+      <header><div class="rb builder"></div>Yellow Team</header>
+      <div class="q"><b>What does recursive_sum(4) return?</b><pre>def recursive_sum(n):
+    if n == 0:
+        return 0
+    return n + recursive_sum(n - 1)</pre><button data-a>Show answer</button><div class="ans">10  (4 + 3 + 2 + 1 + 0)</div></div>
+      <div class="q"><b>What error happens when we run bad_recursion(1)? Why?</b><pre>def bad_recursion(n):
+    return n + bad_recursion(n)</pre><button data-a>Show answer</button><div class="ans">RecursionError: there is no base case and n never gets smaller, so it never stops.</div></div>
+    </section>
+
+    <section class="lv r">
+      <header><div class="rb pizza"></div>Red Team</header>
+      <div class="q"><b>Whiteboard: write countdown(n) on your own</b><pre>countdown(3) → 3  2  1  Done!</pre><button data-a>Show answer</button><div class="ans"><pre>def countdown(n):
+    if n == 0:
+        print("Done!")
+    else:
+        print(n)
+        countdown(n - 1)</pre></div></div>
+      <div class="q"><b>Think and write one sentence: why is a base case important in a recursive function?</b><button data-a>Show answer</button><div class="ans">It tells the function when to stop. Without it, the function keeps calling itself and Python raises a RecursionError.</div></div>
+    </section>
+  </div>
+  <div class="foot"><button id="all" class="alt">Show / hide all answers</button></div>
+</div>
+<div id="over"><div>Time’s up!<br>Great island work! 🏆</div></div>
+
+<script>
+var TOTAL=300,left=TOTAL,t=null,AC=null;
+var PARTS='<i class="hair"></i><i class="h"></i><i class="a a1"></i><i class="t"></i><i class="a a2"></i><i class="l l1"></i><i class="l l2"></i><i class="hat"></i>';
+document.querySelectorAll('.rb').forEach(function(e){e.innerHTML=PARTS});
+var app=document.getElementById('app'),clock=document.getElementById('clock'),hero=document.getElementById('hero'),phase=document.getElementById('phase'),go=document.getElementById('go'),over=document.getElementById('over');
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function beep(){try{var a=AC||(AC=new (window.AudioContext||window.webkitAudioContext)()),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.value=.2;o.start();o.stop(a.currentTime+.6)}catch(e){}}
+function draw(){
+  clock.textContent=fmt(left);
+  clock.classList.toggle('low',left<=30&&left>0);
+  hero.style.left=(2+(TOTAL-left)/TOTAL*95)+'%';
+  var m='';
+  if(left===0)m='Time’s up! Swap and check with a partner.';
+  else if(left===TOTAL)m='Press Start when you are ready';
+  else if(left>60)m='Solve your quest on the mini whiteboard';
+  else m='Last minute: check your answer with a partner';
+  phase.textContent=m;
+}
+function stop(){clearInterval(t);t=null;app.classList.remove('go');go.textContent='▶ Start'}
+go.onclick=function(){
+  if(t){stop();return}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  if(left===0)left=TOTAL;
+  over.classList.remove('show');go.textContent='⏸ Pause';app.classList.add('go');draw();
+  t=setInterval(function(){left--;draw();if(left<=0){stop();beep();over.classList.add('show')}},1000);
+};
+document.getElementById('reset').onclick=function(){stop();left=TOTAL;over.classList.remove('show');draw()};
+over.onclick=function(){over.classList.remove('show')};
+document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){b.nextElementSibling.classList.toggle('show')}});
+var shown=false;document.getElementById('all').onclick=function(){shown=!shown;document.querySelectorAll('.ans').forEach(function(a){a.classList.toggle('show',shown)})};
+document.querySelectorAll('[data-a]').forEach(function(b){b.textContent='Tap to show answer'});
+document.querySelectorAll('.q').forEach(function(q){q.addEventListener('click',function(e){if(e.target.closest('button'))return;var a=q.querySelector('.ans');if(a)a.classList.toggle('show')})});
+document.querySelectorAll('.rb').forEach(function(r){r.addEventListener('click',function(){r.classList.remove('jump');void r.offsetWidth;r.classList.add('jump')});r.addEventListener('animationend',function(ev){if(ev.animationName==='jump')r.classList.remove('jump')})});
+draw();
+</script>
+</body>
+</html>
